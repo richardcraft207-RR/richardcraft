@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SheetFlow — Organizador de Planilhas | Ciência da Computação UNAMA</title>
+  <style>
+    /* ==========================================================================
+       1. VARIÁVEIS CSS3 & IDENTIDADE VISUAL
+       Paleta focada em legibilidade, contraste acessível e estética de produtividade
+       ========================================================================== */
+    :root {
+      --bg-app: #f4f7f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #eef2f6;
+      --bg-header: #0f172a;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --text-inverse: #f8fafc;
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-soft: #ccfbf1;
+      --accent-text: #115e59;
+      --info: #2563eb;
+      --info-soft: #dbeafe;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.14);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      --transition: 180ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       2. CABEÇALHO & NAVEGAÇÃO SEMÂNTICA (Flexbox + Responsivo)
+       ========================================================================== */
+    .site-header {
+      background-color: var(--bg-header);
+      color: var(--text-inverse);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #14b8a6, #0d9488);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(20, 184, 166, 0.35);
+    }
+
+    .brand-text h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-text span {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      display: block;
+    }
+
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: #cbd5e1;
+      border: 1px solid transparent;
+      padding: 0.5rem 0.9rem;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    .nav-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .mobile-menu-toggle {
+      display: none;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      padding: 0.45rem 0.65rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ==========================================================================
+       3. LAYOUT PRINCIPAL (CSS Grid + Flexbox)
+       ========================================================================== */
+    .main-content {
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 2.5rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .view-section {
+      display: none;
+      flex-direction: column;
+      gap: 1.25rem;
+      animation: fadeIn 200ms ease-out;
+    }
+
+    .view-section.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Barra de seleção de planilhas */
+    .sheets-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sheet-tabs {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .sheet-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.48rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .sheet-tab:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .sheet-tab.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      font-weight: 600;
+    }
+
+    .sheet-tab .badge-count {
+      background: rgba(15, 23, 42, 0.08);
+      padding: 0.1rem 0.42rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .sheet-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    /* Botões reutilizáveis */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-subtle);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #fecaca;
+    }
+
+    .btn-sm {
+      padding: 0.35rem 0.65rem;
+      font-size: 0.78rem;
+    }
+
+    /* ==========================================================================
+       4. CARDS DE MÉTRICAS & CÁLCULOS AUTOMÁTICOS (CSS Grid)
+       ========================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       5. BARRA DE FERRAMENTAS & TABELA DE PLANILHA
+       ========================================================================== */
+    .workspace-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .toolbar {
+      padding: 1rem 1.15rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      background: #fafbfc;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .input-group {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-control, .select-control {
+      font-family: inherit;
+      font-size: 0.85rem;
+      padding: 0.48rem 0.75rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .input-control:focus, .select-control:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+    }
+
+    .search-input {
+      min-width: 220px;
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.sheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+
+    .sheet-table thead th {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 0.75rem 0.9rem;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .th-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .sort-btn {
+      background: none;
+      border: none;
+      color: inherit;
+      font: inherit;
+      font-weight: inherit;
+      text-transform: inherit;
+      letter-spacing: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0;
+    }
+
+    .sort-btn:hover {
+      color: var(--accent-hover);
+    }
+
+    .sheet-table tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background-color var(--transition);
+    }
+
+    .sheet-table tbody tr:hover {
+      background-color: #f8fafc;
+    }
+
+    .sheet-table td {
+      padding: 0.65rem 0.9rem;
+      vertical-align: middle;
+      color: var(--text-primary);
+    }
+
+    .row-index {
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      width: 44px;
+      text-align: center;
+    }
+
+    .cell-editable {
+      cursor: text;
+      border-radius: 4px;
+      padding: 0.25rem 0.4rem;
+      margin: -0.25rem -0.4rem;
+      transition: background-color var(--transition);
+      min-height: 1.6rem;
+      display: block;
+    }
+
+    .cell-editable:hover {
+      background-color: #eef2f6;
+    }
+
+    .cell-input-inline {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.875rem;
+      padding: 0.28rem 0.45rem;
+      border: 1.5px solid var(--accent);
+      border-radius: 4px;
+      background: #ffffff;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-ok { background: var(--success-soft); color: #166534; }
+    .status-warn { background: var(--warning-soft); color: #92400e; }
+    .status-danger { background: var(--danger-soft); color: #991b1b; }
+    .status-info { background: var(--info-soft); color: #1e40af; }
+
+    .empty-state {
+      padding: 3rem 1.5rem;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .table-footer {
+      padding: 0.75rem 1.15rem;
+      background: #fafbfc;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       6. SEÇÃO DE CRITÉRIOS DA AVALIAÇÃO, GIT & ARGUIÇÃO
+       ========================================================================== */
+    .rubric-header-card {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-md);
+    }
+
+    .rubric-score-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.4rem;
+      text-align: center;
+      min-width: 170px;
+    }
+
+    .rubric-score-value {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #2dd4bf;
+      line-height: 1.1;
+    }
+
+    .rubric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+    }
+
+    .rubric-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.2rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .rubric-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .rubric-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .pts-badge {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.22rem 0.55rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .checklist-item input[type="checkbox"] {
+      margin-top: 0.22rem;
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .code-snippet {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      line-height: 1.55;
+    }
+
+    /* ==========================================================================
+       7. MODAIS, VALIDAÇÃO DE FORMULÁRIOS & TOASTS
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 500px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: fadeIn 160ms ease-out;
+    }
+
+    .modal-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.35rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      line-height: 1;
+      padding: 0.2rem;
+    }
+
+    .modal-body {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.32rem;
+    }
+
+    .form-field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .field-error {
+      font-size: 0.76rem;
+      color: var(--danger);
+      font-weight: 500;
+      min-height: 1em;
+    }
+
+    .input-control.is-invalid, .select-control.is-invalid {
+      border-color: var(--danger);
+      background-color: #fff5f5;
+    }
+
+    .modal-footer {
+      padding: 0.9rem 1.25rem;
+      border-top: 1px solid var(--border);
+      background: #fafbfc;
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--bg-header);
+      color: #ffffff;
+      padding: 0.7rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      border-left: 4px solid var(--accent);
+      pointer-events: auto;
+      animation: fadeIn 160ms ease-out;
+    }
+
+    .toast.toast-error {
+      border-left-color: var(--danger);
+    }
+
+    /* ==========================================================================
+       8. RODAPÉ SEMÂNTICO
+       ========================================================================== */
+    .site-footer {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      padding: 1.15rem 1.25rem;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .footer-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    /* ==========================================================================
+       9. RESPONSIVIDADE (Mobile & Tablet)
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .mobile-menu-toggle {
+        display: inline-flex;
+      }
+
+      .main-nav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--bg-header);
+        padding: 0.75rem 1.25rem 1rem;
+        flex-direction: column;
+        align-items: stretch;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: var(--shadow-md);
+      }
+
+      .main-nav.open {
+        display: flex;
+      }
+
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .search-input {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .toolbar-left, .toolbar-right {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- HEADER SEMÂNTICO -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <path d="M3 9h18M3 15h18M9 3v18"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>SheetFlow</h1>
+          <span>UNAMA Parque Shopping · Ciência da Computação</span>
+        </div>
+      </div>
+
+      <button type="button" class="mobile-menu-toggle" id="mobileMenuBtn" aria-label="Abrir menu de navegação" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <nav class="main-nav" id="mainNav" aria-label="Navegação principal">
+        <button type="button" class="nav-btn active" data-view="workspace">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 3h18v18H3zM3 9h18M9 3v18"></path>
+          </svg>
+          Organizador de Planilhas
+        </button>
+
+      </nav>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL SEMÂNTICO -->
+  <main class="main-content">
+    <!-- VISÃO 1: ORGANIZADOR DE PLANILHAS -->
+    <section id="view-workspace" class="view-section active" aria-labelledby="heading-workspace">
+      <h2 id="heading-workspace" style="font-size: 1.25rem; font-weight: 700;">Minhas Planilhas</h2>
+
+      <!-- Barra de abas de planilhas -->
+      <section class="sheets-bar" aria-label="Gerenciador de planilhas">
+        <div class="sheet-tabs" id="sheetTabs" role="tablist"></div>
+        <div class="sheet-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="btnNewSheet">+ Nova Planilha</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnRenameSheet">Renomear</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btnDeleteSheet">Excluir Planilha</button>
+        </div>
+      </section>
+
+      <!-- Cards de KPIs calculados dinamicamente -->
+      <section class="kpi-grid" aria-label="Resumo e cálculos automáticos" id="kpiGrid"></section>
+
+      <!-- Área da tabela interativa -->
+      <section class="workspace-card" aria-label="Editor de planilha">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="input-group">
+              <input type="search" id="searchInput" class="input-control search-input" placeholder="Buscar em todas as colunas..." aria-label="Buscar registros na planilha" />
+            </div>
+            <select id="statusFilter" class="select-control" aria-label="Filtrar por status ou categoria">
+              <option value="all">Todos os status</option>
+            </select>
+          </div>
+          <div class="toolbar-right">
+            <button type="button" class="btn btn-primary btn-sm" id="btnAddRow">+ Novo Registro</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnAddColumn">+ Coluna</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnImportCsv">Importar CSV</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnExportCsv">Exportar CSV</button>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="sheet-table" id="sheetTable">
+            <thead id="sheetThead"></thead>
+            <tbody id="sheetTbody"></tbody>
+          </table>
+          <div class="empty-state" id="emptyState" style="display: none;">
+            Nenhum registro encontrado para o filtro atual.
+          </div>
+        </div>
+
+        <div class="table-footer">
+          <span id="footerSummary">0 registros exibidos</span>
+          <span>Dica: clique em qualquer célula para editar valores diretamente e recalcular os totais.</span>
+        </div>
+      </section>
+    </section>
+
+
+  </main>
+
+  <!-- FOOTER SEMÂNTICO -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>SheetFlow</strong> · Projeto Web — UNAMA Parque Shopping (Ciência da Computação)</span>
+      <span>HTML5 Semântico · CSS3 Grid &amp; Flexbox · JavaScript ES6+</span>
+    </div>
+  </footer>
+
+  <!-- MODAL: NOVO REGISTRO (Com validação JS explícita) -->
+  <div class="modal-backdrop" id="rowModal" role="dialog" aria-modal="true" aria-labelledby="rowModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="rowModalTitle">Adicionar Registro na Planilha</h2>
+        <button type="button" class="modal-close" data-close-modal="rowModal" aria-label="Fechar modal">&times;</button>
+      </div>
+      <form id="rowForm" novalidate>
+        <div class="modal-body" id="rowFormFields"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="rowModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Registro</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: NOVA PLANILHA / RENOMEAR -->
+  <div class="modal-backdrop" id="sheetModal" role="dialog" aria-modal="true" aria-labelledby="sheetModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="sheetModalTitle">Nova Planilha</h2>
+        <button type="button" class="modal-close" data-close-modal="sheetModal" aria-label="Fechar modal">&times;</button>
+      </div>
+      <form id="sheetForm" novalidate>
+        <div class="modal-body">
+          <div class="form-field">
+            <label for="sheetNameInput">Nome da Planilha *</label>
+            <input type="text" id="sheetNameInput" class="input-control" placeholder="Ex.: Controle de Estudos" required />
+            <span class="field-error" id="sheetNameError"></span>
+          </div>
+          <div class="form-field" id="sheetTemplateGroup">
+            <label for="sheetTemplateSelect">Modelo Inicial</label>
+            <select id="sheetTemplateSelect" class="select-control">
+              <option value="finance">Financeiro (Item, Categoria, Valor R$, Data, Status)</option>
+              <option value="academic">Acadêmico (Disciplina, Atividade, Nota, Peso, Status)</option>
+              <option value="blank">Padrão Simples (Título, Responsável, Valor, Status)</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="sheetModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Confirmar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: NOVA COLUNA -->
+  <div class="modal-backdrop" id="columnModal" role="dialog" aria-modal="true" aria-labelledby="columnModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="columnModalTitle">Adicionar Nova Coluna</h2>
+        <button type="button" class="modal-close" data-close-modal="columnModal" aria-label="Fechar modal">&times;</button>
+      </div>
+      <form id="columnForm" novalidate>
+        <div class="modal-body">
+          <div class="form-field">
+            <label for="colNameInput">Nome da Coluna *</label>
+            <input type="text" id="colNameInput" class="input-control" placeholder="Ex.: Observações" required />
+            <span class="field-error" id="colNameError"></span>
+          </div>
+          <div class="form-field">
+            <label for="colTypeSelect">Tipo de Dado</label>
+            <select id="colTypeSelect" class="select-control">
+              <option value="text">Texto</option>
+              <option value="currency">Moeda (R$)</option>
+              <option value="number">Número</option>
+              <option value="date">Data</option>
+              <option value="status">Status</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="columnModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Adicionar Coluna</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPORTAR CSV -->
+  <div class="modal-backdrop" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="importModalTitle">Importar Planilha CSV</h2>
+        <button type="button" class="modal-close" data-close-modal="importModal" aria-label="Fechar modal">&times;</button>
+      </div>
+      <form id="importForm" novalidate>
+        <div class="modal-body">
+          <div class="form-field">
+            <label for="csvFileInput">Selecionar arquivo .csv</label>
+            <input type="file" id="csvFileInput" accept=".csv,text/csv" class="input-control" />
+          </div>
+          <div class="form-field">
+            <label for="csvTextArea">Ou cole o conteúdo CSV (separado por vírgula ou ponto-e-vírgula) *</label>
+            <textarea id="csvTextArea" rows="6" class="input-control" placeholder="Item,Categoria,Valor,Status&#10;Hospedagem Web,Infraestrutura,45.00,Pago"></textarea>
+            <span class="field-error" id="csvError"></span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="importModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Importar como Nova Planilha</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMAÇÃO DE EXCLUSÃO -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-dialog" style="max-width: 400px;">
+      <div class="modal-header">
+        <h2 id="confirmModalTitle">Confirmar Exclusão</h2>
+        <button type="button" class="modal-close" data-close-modal="confirmModal" aria-label="Fechar modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" style="font-size: 0.92rem; color: var(--text-secondary);"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="confirmModal">Cancelar</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmAction">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTAINER DE NOTIFICAÇÕES TOAST -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================================
+       SHEETFLOW - LÓGICA JAVASCRIPT MODULAR (DOM, Eventos, Validação e Cálculos)
+       ========================================================================== */
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "sheetflow_unama_state_v1";
+
+      // Dados iniciais realistas para que a aplicação abra pronta para uso
+      const DEFAULT_SHEETS = [
+        {
+          id: "sheet-financas",
+          name: "Controle Financeiro",
+          columns: [
+            { id: "c1", label: "Descrição", type: "text" },
+            { id: "c2", label: "Categoria", type: "text" },
+            { id: "c3", label: "Valor (R$)", type: "currency" },
+            { id: "c4", label: "Data", type: "date" },
+            { id: "c5", label: "Status", type: "status" }
+          ],
+          rows: [
+            { id: "r1", cells: { c1: "Mensalidade UNAMA", c2: "Educação", c3: 980.0, c4: "2026-12-05", c5: "Pago" } },
+            { id: "r2", cells: { c1: "Domínio .dev", c2: "Projeto Web", c3: 68.5, c4: "2026-12-03", c5: "Pago" } },
+            { id: "r3", cells: { c1: "Livro Algoritmos", c2: "Educação", c3: 145.9, c4: "2026-12-08", c5: "Pendente" } },
+            { id: "r4", cells: { c1: "Internet Fibra", c2: "Infraestrutura", c3: 119.9, c4: "2026-12-10", c5: "Pendente" } },
+            { id: "r5", cells: { c1: "Bolsa Monitoria", c2: "Receita", c3: 650.0, c4: "2026-12-01", c5: "Concluído" } }
+          ]
+        },
+        {
+          id: "sheet-notas",
+          name: "Notas Ciência da Computação",
+          columns: [
+            { id: "n1", label: "Disciplina", type: "text" },
+            { id: "n2", label: "Avaliação", type: "text" },
+            { id: "n3", label: "Nota", type: "number" },
+            { id: "n4", label: "Entrega", type: "date" },
+            { id: "n5", label: "Status", type: "status" }
+          ],
+          rows: [
+            { id: "nr1", cells: { n1: "Desenvolvimento Web", n2: "Projeto Organizador", n3: 10.0, n4: "2026-12-05", n5: "Concluído" } },
+            { id: "nr2", cells: { n1: "Estrutura de Dados", n2: "Árvores AVL", n3: 8.75, n4: "2026-11-28", n5: "Concluído" } },
+            { id: "nr3", cells: { n1: "Banco de Dados", n2: "Modelagem SQL", n3: 9.2, n4: "2026-12-02", n5: "Concluído" } },
+            { id: "nr4", cells: { n1: "Engenharia de Software", n2: "Diagramas UML", n3: 7.5, n4: "2026-12-12", n5: "Em andamento" } }
+          ]
+        },
+        {
+          id: "sheet-projeto",
+          name: "Entregas Projeto Web",
+          columns: [
+            { id: "p1", label: "Critério", type: "text" },
+            { id: "p2", label: "Peso (pts)", type: "number" },
+            { id: "p3", label: "Responsável", type: "text" },
+            { id: "p4", label: "Status", type: "status" }
+          ],
+          rows: [
+            { id: "pr1", cells: { p1: "Estrutura HTML5 Semântica", p2: 2.0, p3: "Guilherme", p4: "Concluído" } },
+            { id: "pr2", cells: { p1: "CSS3 e Responsividade", p2: 2.5, p3: "Guilherme", p4: "Concluído" } },
+            { id: "pr3", cells: { p1: "Interatividade JavaScript", p2: 3.0, p3: "Guilherme", p4: "Concluído" } },
+            { id: "pr4", cells: { p1: "Git/GitHub e Deploy", p2: 1.5, p3: "Guilherme", p4: "Em andamento" } },
+            { id: "pr5", cells: { p1: "Domínio Técnico e Arguição", p2: 1.0, p3: "Guilherme", p4: "Em andamento" } }
+          ]
+        }
+      ];
+
+
+
+      // Estado central da aplicação
+      let state = {
+        sheets: [],
+        activeSheetId: null,
+        searchQuery: "",
+        statusFilter: "all",
+        sortColumnId: null,
+        sortDirection: "asc"
+      };
+
+      let sheetModalMode = "create"; // "create" | "rename"
+      let pendingConfirmCallback = null;
+
+      // ========================================================================
+      // PERSISTÊNCIA SEGURA (try/catch para ambientes restritos)
+      // ========================================================================
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.sheets) && parsed.sheets.length > 0) {
+              state.sheets = parsed.sheets;
+              state.activeSheetId = parsed.activeSheetId || parsed.sheets[0].id;
+              return;
+            }
+          }
+        } catch (err) {
+          // Fallback silencioso para memória
+        }
+        state.sheets = JSON.parse(JSON.stringify(DEFAULT_SHEETS));
+        state.activeSheetId = state.sheets[0].id;
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              sheets: state.sheets,
+              activeSheetId: state.activeSheetId
+            })
+          );
+        } catch (err) {
+          // Ignora erro caso localStorage esteja bloqueado
+        }
+      }
+
+      // ========================================================================
+      // UTILITÁRIOS DE FORMATAÇÃO E SEGURANÇA
+      // ========================================================================
+      function getActiveSheet() {
+        return state.sheets.find((s) => s.id === state.activeSheetId) || state.sheets[0];
+      }
+
+      function uid(prefix) {
+        return prefix + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
+      }
+
+      function formatCurrency(val) {
+        const num = Number(val);
+        if (Number.isNaN(num)) return "R$ 0,00";
+        return num.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      }
+
+      function formatNumber(val) {
+        const num = Number(val);
+        if (Number.isNaN(num)) return "0";
+        return num.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+      }
+
+      function formatDate(val) {
+        if (!val) return "—";
+        const parts = String(val).split("-");
+        if (parts.length === 3) {
+          return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+        return String(val);
+      }
+
+      function getStatusClass(val) {
+        const v = String(val || "").toLowerCase();
+        if (v.includes("pago") || v.includes("conclu") || v.includes("aprov")) return "status-ok";
+        if (v.includes("pend") || v.includes("atras") || v.includes("cancel")) return "status-danger";
+        if (v.includes("andamento") || v.includes("revis")) return "status-warn";
+        return "status-info";
+      }
+
+      function showToast(message, isError = false) {
+        const container = document.getElementById("toastContainer");
+        const toast = document.createElement("div");
+        toast.className = "toast" + (isError ? " toast-error" : "");
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.remove();
+        }, 3200);
+      }
+
+      // ========================================================================
+      // FILTRAGEM, ORDENAÇÃO & CÁLCULOS AUTOMÁTICOS
+      // ========================================================================
+      function getFilteredAndSortedRows(sheet) {
+        const q = state.searchQuery.trim().toLowerCase();
+        const statusCol = sheet.columns.find((c) => c.type === "status");
+
+        let rows = sheet.rows.filter((row) => {
+          if (state.statusFilter !== "all" && statusCol) {
+            const cellVal = String(row.cells[statusCol.id] || "");
+            if (cellVal !== state.statusFilter) return false;
+          }
+          if (!q) return true;
+          return sheet.columns.some((col) => {
+            const val = String(row.cells[col.id] ?? "").toLowerCase();
+            return val.includes(q);
+          });
+        });
+
+        if (state.sortColumnId) {
+          const col = sheet.columns.find((c) => c.id === state.sortColumnId);
+          if (col) {
+            rows = [...rows].sort((a, b) => {
+              const va = a.cells[col.id] ?? "";
+              const vb = b.cells[col.id] ?? "";
+              let cmp = 0;
+              if (col.type === "number" || col.type === "currency") {
+                cmp = (Number(va) || 0) - (Number(vb) || 0);
+              } else {
+                cmp = String(va).localeCompare(String(vb), "pt-BR", { numeric: true });
+              }
+              return state.sortDirection === "asc" ? cmp : -cmp;
+            });
+          }
+        }
+        return rows;
+      }
+
+      function computeSheetMetrics(sheet, visibleRows) {
+        const numericCol =
+          sheet.columns.find((c) => c.type === "currency") ||
+          sheet.columns.find((c) => c.type === "number");
+
+        const totalRows = sheet.rows.length;
+        const visibleCount = visibleRows.length;
+
+        if (!numericCol) {
+          return {
+            hasNumeric: false,
+            totalRows,
+            visibleCount,
+            colCount: sheet.columns.length
+          };
+        }
+
+        const values = visibleRows
+          .map((r) => Number(r.cells[numericCol.id]))
+          .filter((n) => !Number.isNaN(n));
+
+        const sum = values.reduce((acc, n) => acc + n, 0);
+        const avg = values.length > 0 ? sum / values.length : 0;
+        const max = values.length > 0 ? Math.max(...values) : 0;
+
+        return {
+          hasNumeric: true,
+          isCurrency: numericCol.type === "currency",
+          metricLabel: numericCol.label,
+          totalRows,
+          visibleCount,
+          sum,
+          avg,
+          max
+        };
+      }
+
+      // ========================================================================
+      // RENDERIZAÇÃO DO DOM
+      // ========================================================================
+      function renderAll() {
+        const sheet = getActiveSheet();
+        renderSheetTabs();
+        const visibleRows = getFilteredAndSortedRows(sheet);
+        renderKpis(sheet, visibleRows);
+        renderStatusFilterOptions(sheet);
+        renderTable(sheet, visibleRows);
+      }
+
+      function renderSheetTabs() {
+        const container = document.getElementById("sheetTabs");
+        container.innerHTML = "";
+        state.sheets.forEach((sheet) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.role = "tab";
+          btn.className = "sheet-tab" + (sheet.id === state.activeSheetId ? " active" : "");
+          btn.setAttribute("aria-selected", String(sheet.id === state.activeSheetId));
+
+          const nameSpan = document.createElement("span");
+          nameSpan.textContent = sheet.name;
+
+          const countSpan = document.createElement("span");
+          countSpan.className = "badge-count";
+          countSpan.textContent = String(sheet.rows.length);
+
+          btn.appendChild(nameSpan);
+          btn.appendChild(countSpan);
+
+          btn.addEventListener("click", () => {
+            state.activeSheetId = sheet.id;
+            state.searchQuery = "";
+            state.statusFilter = "all";
+            state.sortColumnId = null;
+            document.getElementById("searchInput").value = "";
+            saveState();
+            renderAll();
+          });
+
+          container.appendChild(btn);
+        });
+
+        document.getElementById("btnDeleteSheet").disabled = state.sheets.length <= 1;
+      }
+
+      function renderKpis(sheet, visibleRows) {
+        const grid = document.getElementById("kpiGrid");
+        const m = computeSheetMetrics(sheet, visibleRows);
+        const fmt = (v) => (m.isCurrency ? formatCurrency(v) : formatNumber(v));
+
+        if (!m.hasNumeric) {
+          grid.innerHTML = `
+            <article class="kpi-card">
+              <span class="kpi-label">Registros Visíveis</span>
+              <span class="kpi-value">${m.visibleCount}</span>
+              <span class="kpi-sub">de ${m.totalRows} totais</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Colunas Ativas</span>
+              <span class="kpi-value">${m.colCount}</span>
+              <span class="kpi-sub">Estrutura editável</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Planilhas Salvas</span>
+              <span class="kpi-value">${state.sheets.length}</span>
+              <span class="kpi-sub">Persistência local ativa</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Coluna Numérica</span>
+              <span class="kpi-value">—</span>
+              <span class="kpi-sub">Adicione uma coluna numérica para somar</span>
+            </article>
+          `;
+          return;
+        }
+
+        grid.innerHTML = `
+          <article class="kpi-card">
+            <span class="kpi-label">Registros Exibidos</span>
+            <span class="kpi-value">${m.visibleCount}</span>
+            <span class="kpi-sub">de ${m.totalRows} na planilha</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Soma (${m.metricLabel})</span>
+            <span class="kpi-value" style="color: var(--accent-hover);">${fmt(m.sum)}</span>
+            <span class="kpi-sub">Atualizado em tempo real</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Média</span>
+            <span class="kpi-value">${fmt(m.avg)}</span>
+            <span class="kpi-sub">Por registro filtrado</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Maior Valor</span>
+            <span class="kpi-value">${fmt(m.max)}</span>
+            <span class="kpi-sub">Pico da seleção atual</span>
+          </article>
+        `;
+      }
+
+      function renderStatusFilterOptions(sheet) {
+        const select = document.getElementById("statusFilter");
+        const statusCol = sheet.columns.find((c) => c.type === "status");
+        const current = state.statusFilter;
+        select.innerHTML = '<option value="all">Todos os status</option>';
+
+        if (!statusCol) {
+          select.disabled = true;
+          return;
+        }
+        select.disabled = false;
+        const unique = Array.from(
+          new Set(sheet.rows.map((r) => String(r.cells[statusCol.id] || "").trim()).filter(Boolean))
+        );
+        unique.forEach((val) => {
+          const opt = document.createElement("option");
+          opt.value = val;
+          opt.textContent = val;
+          if (val === current) opt.selected = true;
+          select.appendChild(opt);
+        });
+      }
+
+      function renderTable(sheet, visibleRows) {
+        const thead = document.getElementById("sheetThead");
+        const tbody = document.getElementById("sheetTbody");
+        const emptyState = document.getElementById("emptyState");
+        const footerSummary = document.getElementById("footerSummary");
+
+        thead.innerHTML = "";
+        tbody.innerHTML = "";
+
+        // Cabeçalho
+        const trHead = document.createElement("tr");
+        const thIdx = document.createElement("th");
+        thIdx.className = "row-index";
+        thIdx.textContent = "#";
+        trHead.appendChild(thIdx);
+
+        sheet.columns.forEach((col) => {
+          const th = document.createElement("th");
+          const wrap = document.createElement("div");
+          wrap.className = "th-inner";
+
+          const sortBtn = document.createElement("button");
+          sortBtn.type = "button";
+          sortBtn.className = "sort-btn";
+          const arrow =
+            state.sortColumnId === col.id ? (state.sortDirection === "asc" ? " ▲" : " ▼") : " ↕";
+          sortBtn.textContent = col.label + arrow;
+          sortBtn.addEventListener("click", () => {
+            if (state.sortColumnId === col.id) {
+              state.sortDirection = state.sortDirection === "asc" ? "desc" : "asc";
+            } else {
+              state.sortColumnId = col.id;
+              state.sortDirection = "asc";
+            }
+            renderAll();
+          });
+
+          wrap.appendChild(sortBtn);
+
+          if (sheet.columns.length > 1) {
+            const delColBtn = document.createElement("button");
+            delColBtn.type = "button";
+            delColBtn.title = "Remover coluna " + col.label;
+            delColBtn.setAttribute("aria-label", "Remover coluna " + col.label);
+            delColBtn.style.cssText = "background:none;border:none;color:#94a3b8;cursor:pointer;font-size:0.9rem;padding:0 2px;";
+            delColBtn.textContent = "×";
+            delColBtn.addEventListener("click", () => {
+              openConfirmModal(`Deseja remover a coluna "${col.label}" e seus valores?`, () => {
+                sheet.columns = sheet.columns.filter((c) => c.id !== col.id);
+                sheet.rows.forEach((r) => delete r.cells[col.id]);
+                saveState();
+                renderAll();
+                showToast(`Coluna "${col.label}" removida.`);
+              });
+            });
+            wrap.appendChild(delColBtn);
+          }
+
+          th.appendChild(wrap);
+          trHead.appendChild(th);
+        });
+
+        const thActions = document.createElement("th");
+        thActions.textContent = "Ações";
+        thActions.style.width = "84px";
+        trHead.appendChild(thActions);
+        thead.appendChild(trHead);
+
+        // Linhas
+        if (visibleRows.length === 0) {
+          emptyState.style.display = "block";
+        } else {
+          emptyState.style.display = "none";
+          visibleRows.forEach((row, index) => {
+            const tr = document.createElement("tr");
+            const tdIdx = document.createElement("td");
+            tdIdx.className = "row-index";
+            tdIdx.textContent = String(index + 1);
+            tr.appendChild(tdIdx);
+
+            sheet.columns.forEach((col) => {
+              const td = document.createElement("td");
+              const rawVal = row.cells[col.id] ?? "";
+              const span = document.createElement("span");
+              span.className = "cell-editable";
+              span.title = "Clique para editar";
+
+              if (col.type === "status") {
+                const pill = document.createElement("span");
+                pill.className = "status-pill " + getStatusClass(rawVal);
+                pill.textContent = rawVal || "—";
+                span.appendChild(pill);
+              } else if (col.type === "currency") {
+                span.textContent = formatCurrency(rawVal);
+              } else if (col.type === "number") {
+                span.textContent = formatNumber(rawVal);
+              } else if (col.type === "date") {
+                span.textContent = formatDate(rawVal);
+              } else {
+                span.textContent = rawVal || "—";
+              }
+
+              span.addEventListener("click", () => activateInlineEdit(td, sheet, row, col));
+              td.appendChild(span);
+              tr.appendChild(td);
+            });
+
+            const tdAct = document.createElement("td");
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "btn btn-danger btn-sm";
+            delBtn.textContent = "Excluir";
+            delBtn.addEventListener("click", () => {
+              sheet.rows = sheet.rows.filter((r) => r.id !== row.id);
+              saveState();
+              renderAll();
+              showToast("Registro removido.");
+            });
+            tdAct.appendChild(delBtn);
+            tr.appendChild(tdAct);
+            tbody.appendChild(tr);
+          });
+        }
+
+        footerSummary.textContent = `Exibindo ${visibleRows.length} de ${sheet.rows.length} registros em "${sheet.name}"`;
+      }
+
+      function activateInlineEdit(td, sheet, row, col) {
+        const currentVal = row.cells[col.id] ?? "";
+        td.innerHTML = "";
+
+        let input;
+        if (col.type === "status") {
+          input = document.createElement("select");
+          input.className = "cell-input-inline";
+          ["Pago", "Pendente", "Em andamento", "Concluído"].forEach((optVal) => {
+            const opt = document.createElement("option");
+            opt.value = optVal;
+            opt.textContent = optVal;
+            if (optVal === currentVal) opt.selected = true;
+            input.appendChild(opt);
+          });
+        } else {
+          input = document.createElement("input");
+          input.className = "cell-input-inline";
+          if (col.type === "currency" || col.type === "number") {
+            input.type = "number";
+            input.step = "0.01";
+          } else if (col.type === "date") {
+            input.type = "date";
+          } else {
+            input.type = "text";
+          }
+          input.value = currentVal;
+        }
+
+        const commit = () => {
+          let newVal = input.value.trim();
+          if (col.type === "currency" || col.type === "number") {
+            const parsed = Number(newVal);
+            if (newVal === "" || Number.isNaN(parsed)) {
+              showToast("Valor numérico inválido. Mantido o anterior.", true);
+              renderAll();
+              return;
+            }
+            newVal = parsed;
+          }
+          row.cells[col.id] = newVal;
+          saveState();
+          renderAll();
+        };
+
+        input.addEventListener("blur", commit);
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            input.blur();
+          } else if (e.key === "Escape") {
+            renderAll();
+          }
+        });
+
+        td.appendChild(input);
+        input.focus();
+      }
+
+
+
+      // ========================================================================
+      // MODAIS E VALIDAÇÃO DE FORMULÁRIOS
+      // ========================================================================
+      function openModal(id) {
+        document.getElementById(id).classList.add("open");
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+      }
+
+      function openConfirmModal(message, onConfirm) {
+        document.getElementById("confirmMessage").textContent = message;
+        pendingConfirmCallback = onConfirm;
+        openModal("confirmModal");
+      }
+
+      function openRowModal() {
+        const sheet = getActiveSheet();
+        const container = document.getElementById("rowFormFields");
+        container.innerHTML = "";
+
+        sheet.columns.forEach((col) => {
+          const field = document.createElement("div");
+          field.className = "form-field";
+
+          const label = document.createElement("label");
+          label.setAttribute("for", "field-" + col.id);
+          label.textContent = col.label + " *";
+
+          let input;
+          if (col.type === "status") {
+            input = document.createElement("select");
+            input.className = "select-control";
+            ["Pendente", "Em andamento", "Pago", "Concluído"].forEach((s) => {
+              const opt = document.createElement("option");
+              opt.value = s;
+              opt.textContent = s;
+              input.appendChild(opt);
+            });
+          } else {
+            input = document.createElement("input");
+            input.className = "input-control";
+            if (col.type === "currency" || col.type === "number") {
+              input.type = "number";
+              input.step = "0.01";
+              input.placeholder = "0.00";
+            } else if (col.type === "date") {
+              input.type = "date";
+              input.value = new Date().toISOString().slice(0, 10);
+            } else {
+              input.type = "text";
+              input.placeholder = "Digite " + col.label.toLowerCase();
+            }
+          }
+          input.id = "field-" + col.id;
+          input.dataset.colId = col.id;
+          input.dataset.colType = col.type;
+
+          const err = document.createElement("span");
+          err.className = "field-error";
+          err.id = "err-" + col.id;
+
+          field.appendChild(label);
+          field.appendChild(input);
+          field.appendChild(err);
+          container.appendChild(field);
+        });
+
+        openModal("rowModal");
+      }
+
+      // ========================================================================
+      // IMPORTAÇÃO & EXPORTAÇÃO CSV
+      // ========================================================================
+      function exportCurrentSheetCsv() {
+        const sheet = getActiveSheet();
+        const escapeCsv = (val) => {
+          const str = String(val ?? "");
+          return /[",\n;]/.test(str) ? '"' + str.replace(/"/g, '""') + '"' : str;
+        };
+        const header = sheet.columns.map((c) => escapeCsv(c.label)).join(",");
+        const lines = sheet.rows.map((r) =>
+          sheet.columns.map((c) => escapeCsv(r.cells[c.id])).join(",")
+        );
+        const csvContent = "\uFEFF" + [header, ...lines].join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = sheet.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".csv";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast("Planilha exportada em CSV!");
+      }
+
+      function parseCsvAndCreateSheet(rawText) {
+        const lines = rawText
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+        if (lines.length < 2) {
+          return { error: "Informe pelo menos uma linha de cabeçalho e uma linha de dados." };
+        }
+        const delimiter = lines[0].includes(";") && !lines[0].includes(",") ? ";" : ",";
+        const splitLine = (line) => {
+          const result = [];
+          let current = "";
+          let inQuotes = false;
+          for (let i = 0; i < line.length; i++) {
+            const ch = line[i];
+            if (ch === '"') {
+              inQuotes = !inQuotes;
+            } else if (ch === delimiter && !inQuotes) {
+              result.push(current.trim());
+              current = "";
+            } else {
+              current += ch;
+            }
+          }
+          result.push(current.trim());
+          return result;
+        };
+
+        const headers = splitLine(lines[0]);
+        if (headers.length === 0 || headers.some((h) => !h)) {
+          return { error: "Cabeçalho CSV inválido ou com colunas vazias." };
+        }
+
+        const sampleRow = splitLine(lines[1]);
+        const columns = headers.map((label, idx) => {
+          const sample = sampleRow[idx] || "";
+          let type = "text";
+          if (/status/i.test(label)) type = "status";
+          else if (/valor|preço|preco|r\$/i.test(label)) type = "currency";
+          else if (/^\d{4}-\d{2}-\d{2}$/.test(sample)) type = "date";
+          else if (sample !== "" && !Number.isNaN(Number(sample.replace(",", ".")))) type = "number";
+          return { id: uid("col"), label, type };
+        });
+
+        const rows = lines.slice(1).map((line) => {
+          const vals = splitLine(line);
+          const cells = {};
+          columns.forEach((col, idx) => {
+            let v = vals[idx] ?? "";
+            if (col.type === "number" || col.type === "currency") {
+              const num = Number(String(v).replace(",", "."));
+              v = Number.isNaN(num) ? 0 : num;
+            }
+            cells[col.id] = v;
+          });
+          return { id: uid("row"), cells };
+        });
+
+        const newSheet = {
+          id: uid("sheet"),
+          name: "Importada " + (state.sheets.length + 1),
+          columns,
+          rows
+        };
+        state.sheets.push(newSheet);
+        state.activeSheetId = newSheet.id;
+        saveState();
+        renderAll();
+        return { ok: true };
+      }
+
+      // ========================================================================
+      // INICIALIZAÇÃO & REGISTRO DE EVENTOS
+      // ========================================================================
+      function bindEvents() {
+        // Navegação entre visões
+        const navBtns = document.querySelectorAll(".nav-btn");
+        const mainNav = document.getElementById("mainNav");
+        const mobileBtn = document.getElementById("mobileMenuBtn");
+
+        navBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const target = btn.dataset.view;
+            navBtns.forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            document.querySelectorAll(".view-section").forEach((sec) => sec.classList.remove("active"));
+            document.getElementById("view-" + target).classList.add("active");
+            mainNav.classList.remove("open");
+            mobileBtn.setAttribute("aria-expanded", "false");
+          });
+        });
+
+        mobileBtn.addEventListener("click", () => {
+          const isOpen = mainNav.classList.toggle("open");
+          mobileBtn.setAttribute("aria-expanded", String(isOpen));
+        });
+
+        // Fechar modais
+        document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+          btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+        });
+
+        // Busca e filtro
+        document.getElementById("searchInput").addEventListener("input", (e) => {
+          state.searchQuery = e.target.value;
+          renderAll();
+        });
+
+        document.getElementById("statusFilter").addEventListener("change", (e) => {
+          state.statusFilter = e.target.value;
+          renderAll();
+        });
+
+        // Botões da barra de planilhas
+        document.getElementById("btnNewSheet").addEventListener("click", () => {
+          sheetModalMode = "create";
+          document.getElementById("sheetModalTitle").textContent = "Nova Planilha";
+          document.getElementById("sheetNameInput").value = "";
+          document.getElementById("sheetNameInput").classList.remove("is-invalid");
+          document.getElementById("sheetNameError").textContent = "";
+          document.getElementById("sheetTemplateGroup").style.display = "flex";
+          openModal("sheetModal");
+        });
+
+        document.getElementById("btnRenameSheet").addEventListener("click", () => {
+          sheetModalMode = "rename";
+          const sheet = getActiveSheet();
+          document.getElementById("sheetModalTitle").textContent = "Renomear Planilha";
+          document.getElementById("sheetNameInput").value = sheet.name;
+          document.getElementById("sheetNameInput").classList.remove("is-invalid");
+          document.getElementById("sheetNameError").textContent = "";
+          document.getElementById("sheetTemplateGroup").style.display = "none";
+          openModal("sheetModal");
+        });
+
+        document.getElementById("btnDeleteSheet").addEventListener("click", () => {
+          if (state.sheets.length <= 1) return;
+          const sheet = getActiveSheet();
+          openConfirmModal(`Excluir permanentemente a planilha "${sheet.name}"?`, () => {
+            state.sheets = state.sheets.filter((s) => s.id !== sheet.id);
+            state.activeSheetId = state.sheets[0].id;
+            saveState();
+            renderAll();
+            showToast("Planilha excluída.");
+          });
+        });
+
+        document.getElementById("btnConfirmAction").addEventListener("click", () => {
+          closeModal("confirmModal");
+          if (typeof pendingConfirmCallback === "function") {
+            pendingConfirmCallback();
+            pendingConfirmCallback = null;
+          }
+        });
+
+        // Submit Nova/Renomear Planilha (com validação)
+        document.getElementById("sheetForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const input = document.getElementById("sheetNameInput");
+          const err = document.getElementById("sheetNameError");
+          const name = input.value.trim();
+
+          if (name.length < 3) {
+            input.classList.add("is-invalid");
+            err.textContent = "O nome da planilha deve ter pelo menos 3 caracteres.";
+            return;
+          }
+          const duplicate = state.sheets.some(
+            (s) => s.name.toLowerCase() === name.toLowerCase() && (sheetModalMode === "create" || s.id !== state.activeSheetId)
+          );
+          if (duplicate) {
+            input.classList.add("is-invalid");
+            err.textContent = "Já existe uma planilha com esse nome.";
+            return;
+          }
+
+          if (sheetModalMode === "rename") {
+            getActiveSheet().name = name;
+            showToast("Planilha renomeada.");
+          } else {
+            const tpl = document.getElementById("sheetTemplateSelect").value;
+            let columns;
+            if (tpl === "finance") {
+              columns = [
+                { id: uid("c"), label: "Descrição", type: "text" },
+                { id: uid("c"), label: "Categoria", type: "text" },
+                { id: uid("c"), label: "Valor (R$)", type: "currency" },
+                { id: uid("c"), label: "Data", type: "date" },
+                { id: uid("c"), label: "Status", type: "status" }
+              ];
+            } else if (tpl === "academic") {
+              columns = [
+                { id: uid("c"), label: "Disciplina", type: "text" },
+                { id: uid("c"), label: "Atividade", type: "text" },
+                { id: uid("c"), label: "Nota", type: "number" },
+                { id: uid("c"), label: "Data", type: "date" },
+                { id: uid("c"), label: "Status", type: "status" }
+              ];
+            } else {
+              columns = [
+                { id: uid("c"), label: "Título", type: "text" },
+                { id: uid("c"), label: "Responsável", type: "text" },
+                { id: uid("c"), label: "Valor", type: "number" },
+                { id: uid("c"), label: "Status", type: "status" }
+              ];
+            }
+            const newSheet = { id: uid("sheet"), name, columns, rows: [] };
+            state.sheets.push(newSheet);
+            state.activeSheetId = newSheet.id;
+            showToast(`Planilha "${name}" criada.`);
+          }
+
+          closeModal("sheetModal");
+          saveState();
+          renderAll();
+        });
+
+        // Botão e Submit Novo Registro (com validação)
+        document.getElementById("btnAddRow").addEventListener("click", openRowModal);
+
+        document.getElementById("rowForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const sheet = getActiveSheet();
+          const cells = {};
+          let isValid = true;
+
+          sheet.columns.forEach((col) => {
+            const input = document.getElementById("field-" + col.id);
+            const err = document.getElementById("err-" + col.id);
+            const raw = input.value.trim();
+            input.classList.remove("is-invalid");
+            err.textContent = "";
+
+            if (!raw) {
+              input.classList.add("is-invalid");
+              err.textContent = `O campo "${col.label}" é obrigatório.`;
+              isValid = false;
+              return;
+            }
+            if (col.type === "currency" || col.type === "number") {
+              const num = Number(raw);
+              if (Number.isNaN(num) || num < 0) {
+                input.classList.add("is-invalid");
+                err.textContent = "Informe um número válido maior ou igual a zero.";
+                isValid = false;
+                return;
+              }
+              cells[col.id] = num;
+            } else {
+              cells[col.id] = raw;
+            }
+          });
+
+          if (!isValid) return;
+
+          sheet.rows.push({ id: uid("row"), cells });
+          closeModal("rowModal");
+          saveState();
+          renderAll();
+          showToast("Registro adicionado com sucesso!");
+        });
+
+        // Botão e Submit Nova Coluna
+        document.getElementById("btnAddColumn").addEventListener("click", () => {
+          document.getElementById("colNameInput").value = "";
+          document.getElementById("colNameInput").classList.remove("is-invalid");
+          document.getElementById("colNameError").textContent = "";
+          openModal("columnModal");
+        });
+
+        document.getElementById("columnForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const input = document.getElementById("colNameInput");
+          const err = document.getElementById("colNameError");
+          const label = input.value.trim();
+          const type = document.getElementById("colTypeSelect").value;
+
+          if (label.length < 2) {
+            input.classList.add("is-invalid");
+            err.textContent = "O nome da coluna deve ter pelo menos 2 caracteres.";
+            return;
+          }
+
+          const sheet = getActiveSheet();
+          const newCol = { id: uid("col"), label, type };
+          sheet.columns.push(newCol);
+          sheet.rows.forEach((r) => {
+            r.cells[newCol.id] = type === "currency" || type === "number" ? 0 : type === "status" ? "Pendente" : "";
+          });
+
+          closeModal("columnModal");
+          saveState();
+          renderAll();
+          showToast(`Coluna "${label}" adicionada.`);
+        });
+
+        // Importar e Exportar CSV
+        document.getElementById("btnExportCsv").addEventListener("click", exportCurrentSheetCsv);
+
+        document.getElementById("btnImportCsv").addEventListener("click", () => {
+          document.getElementById("csvTextArea").value = "";
+          document.getElementById("csvFileInput").value = "";
+          document.getElementById("csvError").textContent = "";
+          openModal("importModal");
+        });
+
+        document.getElementById("csvFileInput").addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            document.getElementById("csvTextArea").value = ev.target.result;
+          };
+          reader.readAsText(file, "UTF-8");
+        });
+
+        document.getElementById("importForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const text = document.getElementById("csvTextArea").value;
+          const err = document.getElementById("csvError");
+          const res = parseCsvAndCreateSheet(text);
+          if (res.error) {
+            err.textContent = res.error;
+            return;
+          }
+          closeModal("importModal");
+          showToast("CSV importado como nova planilha!");
+        });
+      }
+
+      // Inicialização
+      loadState();
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
